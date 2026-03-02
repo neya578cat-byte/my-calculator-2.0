@@ -1,0 +1,181 @@
+WHITNEY AND NAOMI<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Binary Calculator</title>
+
+<!-- Custom manifest file -->
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+
+<style>
+/* Dark mode toggle */
+body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    margin: 0;
+    padding: 20px;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+/* Light/dark mode */
+body.light {
+    background-color: pink;
+    color: #000;
+}
+
+body.dark {
+    background-color: #222;
+    color: #fff;
+}
+
+h1 {
+    margin-bottom: 10px;
+}
+
+#output {
+    height: 50px;
+    font-size: 24px;
+    background: white;
+    margin: 10px auto;
+    padding: 10px;
+    border: 1px solid #ccc;
+    width: 250px;
+    color: #000;
+}
+
+body.dark #output {
+    background: #444;
+    color: #fff;
+    border-color: #666;
+}
+
+button {
+    padding: 12px 18px;
+    margin: 5px;
+    font-size: 18px;
+    cursor: pointer;
+    border: none;
+    border-radius: 4px;
+}
+
+/* Button colors */
+.operator { background-color: #17a2b8; color: white; }
+.action { background-color: #dc3545; color: white; }
+.equal { background-color: #28a745; color: white; }
+.mode { background-color: #6c757d; color: white; }
+</style>
+</head>
+
+<body class="light">
+
+<h1>Binary Calculator</h1>
+
+<!-- Output display -->
+<div id="output"></div>
+
+<!-- Binary & control buttons -->
+<div>
+    <button onclick="input('0')">0</button>
+    <button onclick="input('1')">1</button>
+    <button class="action" onclick="cls()">AC</button>
+    <button class="action" onclick="backspace()">⌫</button>
+</div>
+
+<!-- Operator buttons -->
+<div>
+    <button class="operator" onclick="input('+')">+</button>
+    <button class="operator" onclick="input('-')">-</button>
+    <button class="operator" onclick="input('*')">*</button>
+    <button class="operator" onclick="input('/')">/</button>
+</div>
+
+<!-- Calculate and toggle dark mode -->
+<div>
+    <button class="equal" onclick="calculate()">Calculate</button>
+    <button class="mode" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+</div>
+
+<script>
+let expression = "";
+
+function updateDisplay() {
+    document.getElementById("output").innerText = expression;
+}
+
+function input(value) {
+    expression += value;
+    updateDisplay();
+}
+
+function cls() {
+    expression = "";
+    updateDisplay();
+}
+
+function backspace() {
+    expression = expression.slice(0, -1);
+    updateDisplay();
+}
+
+function calculate() {
+    try {
+        let match = expression.match(/^([01]+)([\+\-\*\/])([01]+)$/);
+
+        if (!match) {
+            document.getElementById("output").innerText = "Invalid Input";
+            return;
+        }
+
+        let num1 = parseInt(match[1], 2);
+        let operator = match[2];
+        let num2 = parseInt(match[3], 2);
+
+        let result;
+
+        switch (operator) {
+            case '+': result = num1 + num2; break;
+            case '-': result = num1 - num2; break;
+            case '*': result = num1 * num2; break;
+            case '/':
+                if (num2 === 0) {
+                    document.getElementById("output").innerText = "Divide by 0";
+                    return;
+                }
+                result = Math.floor(num1 / num2);
+                break;
+        }
+
+        expression = result.toString(2);
+        updateDisplay();
+
+    } catch (error) {
+        document.getElementById("output").innerText = "Error";
+    }
+}
+
+/* Dark mode toggle */
+function toggleDarkMode() {
+    const body = document.body;
+    if(body.classList.contains('light')) {
+        body.classList.remove('light');
+        body.classList.add('dark');
+    } else {
+        body.classList.remove('dark');
+        body.classList.add('light');
+    }
+}
+
+/* Register Service Worker */
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js')
+        .then(() => console.log("Service Worker Registered"));
+}
+</script>
+
+</body>
+</html>
